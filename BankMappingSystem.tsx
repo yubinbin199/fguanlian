@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { 
-  Globe, Building2, Wallet, ArrowRightLeft, Plus, Trash2, ChevronRight, ChevronDown,
-  Upload, Save, FileText, PlusCircle, Banknote, User, LogOut, Languages, Check, Search, X,
-  Paperclip, Scissors, Zap, Settings, Pencil, ArrowUpRight, ArrowDownLeft, Filter
+  Building2, Wallet, ArrowRightLeft, Plus, Trash2, ChevronRight, ChevronDown,
+  Link, CheckCircle2, Circle, Check, Paperclip, Scissors, X, Search, User,
+  Zap, PlusCircle, Upload, Banknote, FileText, ArrowUpRight, Pencil, GitMerge,
+  CheckSquare, Square
 } from 'lucide-react';
 
 // --- 类型定义 ---
@@ -19,12 +20,12 @@ interface Translation {
   noData: string; treeTitle: string; rules: string; createRule: string; ruleName: string;
   applyTo: string; moneyIn: string; moneyOut: string; allAccounts: string;
   conditions: string; descContains: string; thenAssign: string; autoConfirm: string;
-  autoConfirmHelp: string; accountName: string;
+  autoConfirmHelp: string; accountName: string; bankDetails: string;
 }
 
 const translations: Record<Language, Translation> = {
   'zh-CN': {
-    title: 'F system', region: '地区', accounts: '银行账户', nodes: '科目节点', transactions: '交易记录',
+    title: 'F system', region: '地区', accounts: '银行账户', nodes: '科目节点', transactions: '交易记录', bankDetails: '银行明细',
     addNode: '新增子节点', delete: '删除', save: '保存', manualInput: '手动录入', upload: '表格上传',
     associate: '关联节点6', amount: '金额', date: '日期', description: '摘要', status: '状态',
     coaMapping: '科目匹配', pending: '待处理', completed: '已完成', actions: '操作',
@@ -34,10 +35,10 @@ const translations: Record<Language, Translation> = {
     searchCoa: '搜索科目...', noData: '暂无交易记录', rules: '自动规则', createRule: '新建规则',
     ruleName: '规则名称', applyTo: '应用于', moneyIn: '收入', moneyOut: '支出', allAccounts: '所有账户',
     conditions: '匹配条件', descContains: '摘要包含', thenAssign: '分配科目', autoConfirm: '自动确认',
-    autoConfirmHelp: '自动完成匹配',     treeTitle: 'Chart of Accounts', accountName: '账户名称'
+    autoConfirmHelp: '自动完成匹配',     treeTitle: 'Chart of Accounts', accountName: '账户名称', bankDetails: '银行明细'
   },
   'ja-JP': {
-    title: 'F system', region: '地域', accounts: '銀行口座', nodes: '勘定科目', transactions: '取引明細',
+    title: 'F system', region: '地域', accounts: '銀行口座', nodes: '勘定科目', transactions: '取引明細', bankDetails: '銀行詳細',
     addNode: '追加', delete: '削除', save: '保存', manualInput: '手動入力', upload: 'アップロード',
     associate: 'ノード6', amount: '金額', date: '日付', description: '摘要', status: 'ステータス',
     coaMapping: '科目一致', pending: '保留中', completed: '完了', actions: '操作',
@@ -47,10 +48,10 @@ const translations: Record<Language, Translation> = {
     searchCoa: '検索...', noData: '数据なし', rules: '自動ルール', createRule: '新規作成',
     ruleName: 'ルール名', applyTo: '適用', moneyIn: '入金', moneyOut: '出金', allAccounts: '全口座',
     conditions: '条件', descContains: '含む', thenAssign: '割り当て', autoConfirm: '自動',
-    autoConfirmHelp: '自動承認', treeTitle: 'Chart of Accounts', accountName: '口座名'
+    autoConfirmHelp: '自動承認', treeTitle: 'Chart of Accounts', accountName: '口座名', bankDetails: '銀行詳細'
   },
   'zh-TW': {
-    title: 'F system', region: '地區', accounts: '銀行賬戶', nodes: '科目節點', transactions: '交易記錄',
+    title: 'F system', region: '地區', accounts: '銀行賬戶', nodes: '科目節點', transactions: '交易記錄', bankDetails: '銀行明細',
     addNode: '新增子節點', delete: '刪除', save: '保存', manualInput: '手動錄入', upload: '表格上傳',
     associate: '關聯節點6', amount: '金額', date: '日期', description: '摘要', status: '狀態',
     coaMapping: '科目匹配', pending: '待處理', completed: '已完成', actions: '操作',
@@ -60,10 +61,10 @@ const translations: Record<Language, Translation> = {
     searchCoa: '搜索科目...', noData: '暫無交易記錄', rules: '自動規則', createRule: '新建規則',
     ruleName: '規則名稱', applyTo: '應用於', moneyIn: '收入', moneyOut: '支出', allAccounts: '所有賬戶',
     conditions: '匹配條件', descContains: '摘要包含', thenAssign: '分配科目', autoConfirm: '自動確認',
-    autoConfirmHelp: '自動完成匹配', treeTitle: 'Chart of Accounts', accountName: '賬戶名稱'
+    autoConfirmHelp: '自動完成匹配', treeTitle: 'Chart of Accounts', accountName: '賬戶名稱', bankDetails: '銀行明細'
   },
   'en-US': {
-    title: 'F system', region: 'Region', accounts: 'Accounts', nodes: 'COA', transactions: 'Transactions',
+    title: 'F system', region: 'Region', accounts: 'Accounts', nodes: 'COA', transactions: 'Transactions', bankDetails: 'Bank Details',
     addNode: 'Add Node', delete: 'Delete', save: 'Save', manualInput: 'Manual Entry', upload: 'Upload',
     associate: 'Map Node 6', amount: 'Amount', date: 'Date', description: 'Description', status: 'Status',
     coaMapping: 'Mapping', pending: 'Pending', completed: 'Completed', actions: 'Actions',
@@ -73,7 +74,7 @@ const translations: Record<Language, Translation> = {
     searchCoa: 'Search...', noData: 'No Data', rules: 'Rules', createRule: 'New Rule',
     ruleName: 'Rule Name', applyTo: 'Apply to', moneyIn: 'Money In', moneyOut: 'Money Out', allAccounts: 'All',
     conditions: 'Conditions', descContains: 'Contains', thenAssign: 'Assign', autoConfirm: 'Auto',
-    autoConfirmHelp: 'Auto Match', treeTitle: 'Chart of Accounts', accountName: 'Account'
+    autoConfirmHelp: 'Auto Match', treeTitle: 'Chart of Accounts', accountName: 'Account', bankDetails: 'Bank Details'
   }
 };
 
@@ -84,6 +85,7 @@ interface Transaction {
   node4Id?: string; status: 'pending' | 'completed' | 'rejected'; taxType?: '内税' | '外税';
   taxAmount?: number; isQualified?: boolean; taxCategory?: string; remark?: string; regionId?: string;
   isGroup?: boolean; childCount?: number;
+  relatedTxIds?: string[]; // 关联的交易ID列表
 }
 interface COANode { id: string; name: string; level: number; children: COANode[]; isFixed?: boolean; regionIds?: string[]; }
 interface Rule { id: string; name: string; regionId: string; accountId: string; direction: 'in' | 'out'; conditionValue: string; assignNode4Id: string; autoConfirm: boolean; description?: string; transactionType?: string; payee?: string; memo?: string; }
@@ -310,10 +312,29 @@ export default function BankMappingSystem() {
     { id: 'tx-jp-1', date: '2024-01-05', description: 'Office Rent Payment', amount: -500000, currency: 'JPY', accountId: 'jp-1', status: 'pending', taxType: '内税', taxAmount: 0, isQualified: true, taxCategory: '対象外', regionId: 'jp' },
     { id: 'tx-jp-3', date: '2024-01-07', description: 'Sales Revenue', amount: 880000, currency: 'JPY', accountId: 'jp-3', status: 'pending', taxType: '内税', taxAmount: 80000, isQualified: true, taxCategory: '10%标准', regionId: 'jp' },
     { id: 'tx-sg-1', date: '2024-01-06', description: 'Service Fee', amount: 12000, currency: 'USD', accountId: 'sg-3', status: 'pending', regionId: 'sg' },
+    // 模拟子账目1数据 (accountId 带有 -sub 后缀，共2条)
+    { id: 'tx-sub-jp-1-1', date: '2024-01-05', description: 'ｶﾜｾﾃｽｳﾘﾖｳ', amount: -200000, currency: 'JPY', accountId: 'jp-1-sub', status: 'pending', regionId: 'jp' },
+    { id: 'tx-sub-jp-1-2', date: '2024-01-05', description: 'ｵｵﾊﾞﾗｲ ﾆｮｸｷﾝ', amount: -300000, currency: 'JPY', accountId: 'jp-1-sub', status: 'pending', regionId: 'jp' },
+    // 模拟子账目2数据 (accountId 带有 -sub2 后缀，共3条，合计 -500,000)
+    { id: 'tx-sub2-jp-1-1', date: '2024-01-05', description: 'ｸﾛｼﾞﾌｨｰﾛ ｼﾊﾗｲ', amount: -100000, currency: 'JPY', accountId: 'jp-1-sub2', status: 'pending', regionId: 'jp' },
+    { id: 'tx-sub2-jp-1-2', date: '2024-01-05', description: 'ｻｰﾋﾞｽ ﾘｮｳｷﾝ', amount: -200000, currency: 'JPY', accountId: 'jp-1-sub2', status: 'pending', regionId: 'jp' },
+    { id: 'tx-sub2-jp-1-3', date: '2024-01-05', description: 'ｼｭﾟｼﾞｭﾂ ｺｳｻｸ', amount: -200000, currency: 'JPY', accountId: 'jp-1-sub2', status: 'pending', regionId: 'jp' },
+    // 模拟子账目3数据 (accountId 带有 -sub3 后缀，共10条)
+    // 整组已被另一总账（tx-jp-3 Sales Revenue）关联，状态全为 completed
+    { id: 'tx-sub3-jp-1-1', date: '2024-01-05', description: 'ｺｳｻｸﾋ ｼﾊﾗｲ', amount: -80000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-2', date: '2024-01-05', description: 'ﾃﾝﾎ ﾘｮｳｷﾝ', amount: -100000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-3', date: '2024-01-06', description: 'ﾂｳｼﾝﾋ ｼﾊﾗｲ', amount: -120000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-4', date: '2024-01-06', description: 'ｿｳｺﾋ ｼﾊﾗｲ', amount: -90000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-5', date: '2024-01-07', description: 'ｳﾝﾊﾟﾝﾋ ｼﾊﾗｲ', amount: -110000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-6', date: '2024-01-05', description: 'ｺｺﾞﾐｭﾆｹｰｼｮﾝ ﾋ', amount: -70000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-7', date: '2024-01-05', description: 'ｼｽﾃﾑ ﾘｮｳｷﾝ', amount: -130000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-8', date: '2024-01-06', description: 'ｾﾒﾝﾄ ｼﾊﾗｲ', amount: -100000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-9', date: '2024-01-07', description: 'ﾒﾝﾃﾅﾝｽ ﾋ', amount: -150000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
+    { id: 'tx-sub3-jp-1-10', date: '2024-01-07', description: 'ｶﾝﾘ ｷﾞﾑ ﾋ', amount: -50000, currency: 'JPY', accountId: 'jp-1-sub3', status: 'completed', relatedTxIds: ['tx-jp-3'], regionId: 'jp' },
   ]);
 
   const [selectedRegion, setSelectedRegion] = useState<string>(regions[0].id);
-  const [activeTab, setActiveTab] = useState<'transactions' | 'coa'>('transactions');
+  const [activeTab, setActiveTab] = useState<'transactions' | 'coa' | 'bank-details'>('transactions');
   const [txSubTab, setTxSubTab] = useState<'pending' | 'completed' | 'je'>('pending');
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -338,6 +359,12 @@ export default function BankMappingSystem() {
   const [isSplitDrawerOpen, setIsSplitDrawerOpen] = useState(false);
   const [splittingTx, setSplittingTx] = useState<Transaction | null>(null);
   const [splitRows, setSplitRows] = useState<any[]>([]);
+
+  // 关联子账相关状态
+  // isReconcileModalOpen: 控制关联弹窗的显示/隐藏
+  // reconcilingTx: 当前正在操作的总账交易（或者查看详情时的已完成交易）
+  const [isReconcileModalOpen, setIsReconcileModalOpen] = useState(false);
+  const [reconcilingTx, setReconcilingTx] = useState<Transaction | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentRegionAccounts = useMemo(() => regions.find(r => r.id === selectedRegion)?.accounts.map(a => a.id) || [], [selectedRegion, regions]);
@@ -375,17 +402,29 @@ export default function BankMappingSystem() {
     return leaves;
   }, [coa]);
 
-  const matchesSearch = (tx: Transaction) => { const trm = searchTerm.toLowerCase(); return tx.description.toLowerCase().includes(trm) || tx.id.toLowerCase().includes(trm) || tx.date.includes(trm); };
+    const matchesSearch = (tx: Transaction) => { 
+    const trm = searchTerm.toLowerCase(); 
+    const regionName = regions.find(r => r.id === tx.regionId)?.name.toLowerCase() || '';
+    return tx.description.toLowerCase().includes(trm) || tx.id.toLowerCase().includes(trm) || tx.date.includes(trm) || regionName.includes(trm); 
+  };
   
   const filteredTransactions = useMemo(() => transactions.filter(tx => {
+    // 默认列表只显示总账 (不含 -sub 后缀) 和 已经完成的 Manual JE (不区分)
+    // 但为了不破坏逻辑，我们只在 pending 状态下过滤掉子账数据，避免列表太乱。如果已经是 completed 状态，可能是在 JE 里，暂时不管
+    // 不过用户要求“筛选对应总账数据的子账”，这暗示列表里显示的是总账。
+    // 为了演示清晰，我们过滤掉 -sub 结尾的交易，除非是在 ReconcileModal 里单独获取
+    // 过滤掉所有子账数据（-sub/-sub2/-sub3 结尾），只在 ReconcileModal 里单独展示
+    const isSubAccountTx = /-(sub|sub2|sub3)$/.test(tx.accountId);
+    if (isSubAccountTx) return false;
+
     const isSpecial = tx.id.startsWith('je-') || tx.id.startsWith('split-');
     const isManualEntry = tx.id.startsWith('je-');
-    const regMatch = isSpecial ? (tx.regionId === selectedRegion) : currentRegionAccounts.includes(tx.accountId);
+    // Region filtering removed to show all transactions
     const statMatch = txSubTab === 'pending' ? (tx.status === 'pending' || tx.status === 'rejected') : (tx.status === 'completed' && !isManualEntry);
     const dateMatch = (!filters.startDate || tx.date >= filters.startDate) && (!filters.endDate || tx.date <= filters.endDate);
     const accMatch = filters.accountIds.length === 0 || filters.accountIds.includes(tx.accountId);
-    return regMatch && statMatch && dateMatch && accMatch && matchesSearch(tx);
-  }), [transactions, selectedRegion, txSubTab, filters, searchTerm, currentRegionAccounts]);
+    return statMatch && dateMatch && accMatch && matchesSearch(tx);
+  }), [transactions, txSubTab, filters, searchTerm, regions]);
 
   const handleDeleteJE = (jeNo: string) => { if (confirm('确定要删除这笔分录吗？')) { setTransactions(prev => prev.filter(t => !t.id.startsWith(`je-${jeNo}-`))); } };
   const handleEditJE = (jeNo: string) => { const related = transactions.filter(t => t.id.startsWith(`je-${jeNo}-`)); if (related.length === 0) return; setJeDate(related[0].date); setJeNo(jeNo); setManualJELines(related.map((tx, i) => ({ id: tx.id, accountId: tx.accountId, debit: tx.amount > 0 ? tx.amount.toString() : '', credit: tx.amount < 0 ? Math.abs(tx.amount).toString() : '', description: tx.description, name: tx.remark || '' }))); setIsManualEntryOpen(true); };
@@ -429,26 +468,56 @@ export default function BankMappingSystem() {
   };
 
   const renderTransactionRow = (tx: Transaction) => {
-    const isJP = selectedRegion === 'jp';
+    // Show tax columns for all rows, but content logic remains
+    const isJP = tx.regionId === 'jp';
+    const regionName = regions.find(r => r.id === tx.regionId)?.name || '-';
     const isGroup = tx.isGroup;
     const isExpanded = expandedTxId === tx.id;
-    const accName = isGroup ? '多科目/账户' : (regions.flatMap(r => r.accounts).find(a => a.id === tx.accountId)?.name || node4Options.find((n:any) => n.id === tx.accountId)?.name.split(' > ').pop() || '-');
+    // node4Options logic needs to be per-row since regions are mixed
+    const getRowOptions = (regionId?: string) => {
+        if (regionId === 'jp' || regionId === 'sg') {
+            const opts: any[] = [];
+            const regionKey = regionId as 'jp' | 'sg';
+            Object.entries(COMPANY_MAPPINGS).forEach(([id, map]) => {
+                const items = map[regionKey];
+                if (items && items.length > 0) opts.push({ id, name: items[0] });
+            });
+            return opts;
+        }
+        const opts: any[] = [];
+        const traverse = (n: any, p: string) => { const cp = p ? `${p} > ${n.name}` : n.name; if (n.level >= 4) opts.push({ id: n.id, name: cp }); n.children.forEach((c: any) => traverse(c, cp)); };
+        coa.forEach(n => traverse(n, ''));
+        return opts;
+    };
+    const rowOptions = getRowOptions(tx.regionId);
+
+    const accName = isGroup ? '多科目/账户' : (regions.flatMap(r => r.accounts).find(a => a.id === tx.accountId)?.name || rowOptions.find((n:any) => n.id === tx.accountId)?.name.split(' > ').pop() || '-');
     const jpTaxOptions = ["課税売上10%", "課税売上8%（軽）", "課対仕入10%", "課対仕入8%（軽）", "対象外", "非課売上", "共対仕入10%", "共対仕入8%（軽）", "非課仕入"];
 
     return (
       <React.Fragment key={tx.id}>
         <tr id={`row-${tx.id}`} onClick={() => setExpandedTxId(isExpanded ? null : tx.id)} className={`group hover:bg-slate-50 transition-all cursor-pointer border-b border-slate-100 relative ${isExpanded ? 'bg-blue-50/40' : ''}`}>
+          <td className="px-6 py-5 text-xs font-bold text-slate-500">{regionName}</td>
           <td className="px-6 py-5 text-xs font-bold text-slate-900">{tx.date}</td>
           <td className="px-6 py-5" onClick={e => e.stopPropagation()}><div className="flex flex-col"><input className="text-xs font-bold bg-transparent outline-none w-full border-b border-transparent focus:border-blue-200 pointer-events-auto" value={tx.description} onChange={e => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, description: e.target.value} : t))} disabled={isGroup}/>{isGroup && <span className="text-[9px] text-blue-500 font-black mt-1 uppercase">Contains {tx.childCount} Lines</span>}</div></td>
           <td className="px-6 py-5 text-[11px] font-black text-slate-600">{accName}</td>
           <td className="px-6 py-5"><div className="flex items-center gap-3"><div className={`text-[14px] font-black font-mono px-3 py-1.5 rounded-xl border-2 border-slate-100 bg-white min-w-[100px] text-left ${tx.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>{(() => { const total = Math.abs(tx.amount); let base = total; if (isJP && !isGroup) { const cat = tx.taxCategory || '対象外'; if (cat.includes('10%')) base = total / 1.1; else if (cat.includes('8%')) base = total / 1.08; } return (tx.amount < 0 ? '-' : '+') + base.toLocaleString(undefined, { maximumFractionDigits: 2 }); })()}</div>{isJP && !isGroup && (<div className="text-[14px] font-black font-mono px-3 py-1.5 rounded-xl border-2 border-slate-100 bg-slate-50 text-slate-400 min-w-[80px]">{(() => { const total = Math.abs(tx.amount); let tax = 0; const cat = tx.taxCategory || '対象外'; if (cat.includes('10%')) tax = total - (total / 1.1); else if (cat.includes('8%')) tax = total - (total / 1.08); return tax.toLocaleString(undefined, { maximumFractionDigits: 2 }); })()}</div>)}</div></td>
-          {isJP && (<td className="px-6 py-5"><div className="flex items-center gap-2 pointer-events-auto" onClick={e => e.stopPropagation()}><button onClick={() => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, isQualified: !t.isQualified} : t))} className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${tx.isQualified ? 'bg-blue-600 border-blue-600' : 'bg-white border-slate-200'}`}>{tx.isQualified && <Check className="w-3 h-3 text-white" />}</button><select className="text-[10px] font-black border border-slate-200 rounded p-1 outline-none bg-white cursor-pointer" value={tx.taxCategory || '対象外'} onChange={e => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, taxCategory: e.target.value} : t))}>{jpTaxOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}</select></div></td>)}
-          <td className="px-6 py-5" onClick={e => e.stopPropagation()}><SearchableSelect options={node4Options} value={tx.node4Id || ''} onChange={(id:any) => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, node4Id: id} : t))} placeholder={t.selectCoa} disabled={isGroup}/></td>
+          {isJP ? (<td className="px-6 py-5"><div className="flex items-center gap-2 pointer-events-auto" onClick={e => e.stopPropagation()}><button onClick={() => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, isQualified: !t.isQualified} : t))} className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${tx.isQualified ? 'bg-blue-600 border-blue-600' : 'bg-white border-slate-200'}`}>{tx.isQualified && <Check className="w-3 h-3 text-white" />}</button><select className="text-[10px] font-black border border-slate-200 rounded p-1 outline-none bg-white cursor-pointer" value={tx.taxCategory || '対象外'} onChange={e => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, taxCategory: e.target.value} : t))}>{jpTaxOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}</select></div></td>) : (<td className="px-6 py-5"></td>)}
+          <td className="px-6 py-5" onClick={e => e.stopPropagation()}><SearchableSelect options={rowOptions} value={tx.node4Id || ''} onChange={(id:any) => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, node4Id: id} : t))} placeholder={t.selectCoa} disabled={isGroup}/></td>
           <td className="px-6 py-5"><input className="w-full text-xs font-bold border-b border-slate-100 outline-none bg-transparent pointer-events-auto" onClick={e => e.stopPropagation()} value={tx.remark || ''} placeholder="备注..." onChange={e => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, remark: e.target.value} : t))} disabled={isGroup}/></td>
-          <td className="px-6 py-5"><div className="flex gap-1 items-center pointer-events-auto" onClick={e => e.stopPropagation()}>{txSubTab === 'pending' ? (<><button onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} className="p-3 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all cursor-pointer"><Paperclip className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setSplittingTx(tx); setSplitRows([{ id: '1', amount: (Math.abs(tx.amount)/2).toString(), node4Id: tx.node4Id || '', remark: '' }, { id: '2', amount: (Math.abs(tx.amount)/2).toString(), node4Id: '', remark: '' }]); setIsSplitDrawerOpen(true); }} className="p-3 text-slate-400 hover:text-amber-500 hover:bg-amber-50 rounded-full transition-all cursor-pointer"><Scissors className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, status: 'completed'} : t)); }} className="p-3 text-emerald-500 scale-110 hover:scale-125 hover:bg-emerald-50 rounded-full transition-all cursor-pointer"><Check className="w-6 h-6 stroke-[3.5px]" /></button></>) : (<button onClick={(e) => { e.stopPropagation(); setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, status: 'pending'} : t)); }} className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-slate-800 transition-all cursor-pointer">撤回</button>)}</div></td>
+          <td className="px-6 py-5"><div className="flex gap-1 items-center pointer-events-auto" onClick={e => e.stopPropagation()}>{txSubTab === 'pending' ? (<><button onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }} className="p-3 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-full transition-all cursor-pointer"><Paperclip className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setSplittingTx(tx); setSplitRows([{ id: '1', amount: (Math.abs(tx.amount)/2).toString(), node4Id: tx.node4Id || '', remark: '' }, { id: '2', amount: (Math.abs(tx.amount)/2).toString(), node4Id: '', remark: '' }]); setIsSplitDrawerOpen(true); }} className="p-3 text-slate-400 hover:text-amber-500 hover:bg-amber-50 rounded-full transition-all cursor-pointer"><Scissors className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setReconcilingTx(tx); setIsReconcileModalOpen(true); }} className="p-3 text-slate-400 hover:text-purple-500 hover:bg-purple-50 rounded-full transition-all cursor-pointer" title="关联子账"><GitMerge className="w-4 h-4" /></button>
+            <button onClick={(e) => { e.stopPropagation(); setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, status: 'completed'} : t)); }} className="p-3 text-emerald-500 scale-110 hover:scale-125 hover:bg-emerald-50 rounded-full transition-all cursor-pointer"><Check className="w-6 h-6 stroke-[3.5px]" /></button></>) : (
+              <div className="flex gap-2">
+                {/* 如果有关联的子账ID，显示查看关联按钮 */}
+                {tx.relatedTxIds && tx.relatedTxIds.length > 0 && (
+                  <button onClick={(e) => { e.stopPropagation(); setReconcilingTx(tx); setIsReconcileModalOpen(true); }} className="px-3 py-1.5 bg-purple-100 text-purple-600 rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-purple-200 transition-all cursor-pointer flex items-center gap-1"><GitMerge className="w-3 h-3" />关联 ({tx.relatedTxIds.length})</button>
+                )}
+                <button onClick={(e) => { e.stopPropagation(); setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, status: 'pending'} : t)); }} className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-wider hover:bg-slate-800 transition-all cursor-pointer">撤回</button>
+              </div>
+            )}</div></td>
         </tr>
         {isExpanded && !isGroup && (
-          <tr onClick={e => e.stopPropagation()}><td colSpan={isJP ? 8 : 7} className="p-0 border-b border-slate-200"><div className="bg-slate-50/50 p-8"><div className="bg-white border border-slate-200 rounded-3xl p-8 flex flex-col gap-8 shadow-sm"><div className="flex flex-col gap-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Bank Description</label><div className="text-sm font-black text-slate-900 bg-slate-50 p-4 rounded-xl border border-slate-100">{tx.description}</div></div><div className="flex gap-4 border-b border-slate-100 pb-4"><button className="px-4 py-2 rounded-lg text-xs font-black bg-slate-100 text-slate-600">Match</button><button className="px-4 py-2 rounded-lg text-xs font-black bg-slate-900 text-white border border-slate-950">Categorise</button></div><div className="grid grid-cols-2 gap-10"><div className="space-y-6"><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Transaction type</label><select className="w-full text-sm font-bold border-2 border-slate-100 rounded-xl px-4 py-3 bg-white outline-none focus:border-blue-500 cursor-pointer"><option>{tx.amount < 0 ? 'Expense' : 'Inflow'}</option></select></div><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From/To</label><input className="w-full text-sm font-bold border-2 border-slate-100 rounded-xl px-4 py-3 outline-none focus:border-blue-500" placeholder="Select supplier or customer..."/></div></div><div className="space-y-6"><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Account</label><div className="w-full"><SearchableSelect options={node4Options} value={tx.node4Id || ''} onChange={(id:any) => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, node4Id: id} : t))} placeholder={t.selectCoa}/></div></div><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Memo</label><textarea className="w-full h-24 text-sm font-bold border-2 border-slate-100 rounded-xl px-4 py-3 outline-none focus:border-blue-500 resize-none" placeholder="Add a memo..." value={tx.remark || ''} onChange={e => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, remark: e.target.value} : t))}/></div></div></div><div className="flex justify-end gap-3 pt-4 border-t border-slate-100"><button onClick={(e) => { e.stopPropagation(); setExpandedTxId(null); }} className="px-6 py-2.5 text-xs font-black text-slate-400 hover:text-slate-600 cursor-pointer">Cancel</button><button onClick={(e) => { e.stopPropagation(); setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, status: 'completed'} : t)); setExpandedTxId(null); }} className="px-8 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black border border-slate-900 hover:bg-slate-800 cursor-pointer">Confirm Match</button></div></div></div></td></tr>
+          <tr onClick={e => e.stopPropagation()}><td colSpan={9} className="p-0 border-b border-slate-200"><div className="bg-slate-50/50 p-8"><div className="bg-white border border-slate-200 rounded-3xl p-8 flex flex-col gap-8 shadow-sm"><div className="flex flex-col gap-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Full Bank Description</label><div className="text-sm font-black text-slate-900 bg-slate-50 p-4 rounded-xl border border-slate-100">{tx.description}</div></div><div className="flex gap-4 border-b border-slate-100 pb-4"><button className="px-4 py-2 rounded-lg text-xs font-black bg-slate-100 text-slate-600">Match</button><button className="px-4 py-2 rounded-lg text-xs font-black bg-slate-900 text-white border border-slate-950">Categorise</button></div><div className="grid grid-cols-2 gap-10"><div className="space-y-6"><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Transaction type</label><select className="w-full text-sm font-bold border-2 border-slate-100 rounded-xl px-4 py-3 bg-white outline-none focus:border-blue-500 cursor-pointer"><option>{tx.amount < 0 ? 'Expense' : 'Inflow'}</option></select></div><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">From/To</label><input className="w-full text-sm font-bold border-2 border-slate-100 rounded-xl px-4 py-3 outline-none focus:border-blue-500" placeholder="Select supplier or customer..."/></div></div><div className="space-y-6"><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Account</label><div className="w-full"><SearchableSelect options={rowOptions} value={tx.node4Id || ''} onChange={(id:any) => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, node4Id: id} : t))} placeholder={t.selectCoa}/></div></div><div className="space-y-2"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Memo</label><textarea className="w-full h-24 text-sm font-bold border-2 border-slate-100 rounded-xl px-4 py-3 outline-none focus:border-blue-500 resize-none" placeholder="Add a memo..." value={tx.remark || ''} onChange={e => setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, remark: e.target.value} : t))}/></div></div></div><div className="flex justify-end gap-3 pt-4 border-t border-slate-100"><button onClick={(e) => { e.stopPropagation(); setExpandedTxId(null); }} className="px-6 py-2.5 text-xs font-black text-slate-400 hover:text-slate-600 cursor-pointer">Cancel</button><button onClick={(e) => { e.stopPropagation(); setTransactions(prev => prev.map(t => t.id === tx.id ? {...t, status: 'completed'} : t)); setExpandedTxId(null); }} className="px-8 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-black border border-slate-900 hover:bg-slate-800 cursor-pointer">Confirm Match</button></div></div></div></td></tr>
         )}
       </React.Fragment>
     );
@@ -462,6 +531,7 @@ export default function BankMappingSystem() {
         <div className="p-6 flex items-center gap-3"><div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center border border-blue-500"><span className="text-white text-xl font-black italic">F</span></div><h1 className="text-lg font-black text-white tracking-tight uppercase hidden lg:block">F system</h1></div>
         <nav className="flex-1 px-4 space-y-2 mt-4">
           <button onClick={() => setActiveTab('transactions')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border ${activeTab === 'transactions' ? 'bg-blue-600 text-white border-blue-500' : 'text-slate-400 border-transparent hover:bg-slate-800'} cursor-pointer transition-all`}><ArrowRightLeft className="w-5 h-5" /><span className="hidden lg:block font-bold">{t.transactions}</span></button>
+          <button onClick={() => setActiveTab('bank-details')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border ${activeTab === 'bank-details' ? 'bg-blue-600 text-white border-blue-500' : 'text-slate-400 border-transparent hover:bg-slate-800'} cursor-pointer transition-all`}><Banknote className="w-5 h-5" /><span className="hidden lg:block font-bold">{t.bankDetails}</span></button>
           <button onClick={() => setActiveTab('coa')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border ${activeTab === 'coa' ? 'bg-blue-600 text-white border-blue-500' : 'text-slate-400 border-transparent hover:bg-slate-800'} cursor-pointer transition-all`}><FileText className="w-5 h-5" /><span className="hidden lg:block font-bold">{t.coaMapping}</span></button>
         </nav>
         <div className="p-4 border-t border-slate-800 relative">
@@ -476,18 +546,10 @@ export default function BankMappingSystem() {
       {/* 主内容区域使用 z-20 确保高于侧边栏 */}
       <main className="flex-1 flex flex-col bg-white overflow-hidden relative z-20">
         {/* 顶部导航：使用 py 确保按钮居中，且去掉所有可能导致偏移的 pt/h */}
-        {activeTab !== 'coa' && (
+        {activeTab === 'transactions' && (
           <div className="bg-white py-6 px-8 border-b flex items-center justify-between shrink-0 relative z-[100] pointer-events-auto">
             <div className="flex gap-8">
-              {regions.map(r => (
-                <button 
-                  key={r.id} 
-                  onClick={(e) => { e.stopPropagation(); setSelectedRegion(r.id); }} 
-                  className={`pb-2 px-1 text-sm font-black transition-all relative border-b-4 ${selectedRegion === r.id ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-400 hover:text-slate-600'} cursor-pointer pointer-events-auto`}
-                >
-                  {r.name}
-                </button>
-              ))}
+              {/* Region selection tabs removed as requested */}
             </div>
             <div className="flex gap-3 pointer-events-auto">
               <button onClick={(e) => { e.stopPropagation(); setIsAccountDrawerOpen(true); }} className="flex items-center gap-2 px-6 py-3 bg-white text-slate-600 rounded-xl text-xs font-black border-2 border-slate-100 hover:bg-slate-50 transition-all active:scale-95 cursor-pointer"><Building2 className="w-4 h-4" />绑定账户</button>
@@ -498,7 +560,7 @@ export default function BankMappingSystem() {
           </div>
         )}
 
-        {activeTab === 'transactions' ? (
+        {activeTab === 'transactions' && (
           <div className="flex-1 flex flex-col overflow-hidden relative z-0">
             {/* 二级状态切换 */}
             <div className="px-8 py-3 flex items-center justify-between border-b bg-slate-50/50 shrink-0 relative z-10">
@@ -517,11 +579,13 @@ export default function BankMappingSystem() {
               {txSubTab === 'je' ? (
                 <div className="border border-slate-200 rounded-3xl bg-white overflow-hidden"><table className="w-full text-left border-separate border-spacing-0"><thead className="bg-slate-50 sticky top-0 z-20"><tr><th className="px-6 py-4 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 w-[100px]">ID</th><th className="px-6 py-4 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 w-[120px]">日期</th><th className="px-6 py-4 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">摘要</th><th className="px-6 py-4 text-[11px] font-black text-slate-600 uppercase border-b border-slate-200 bg-blue-50/50 w-[200px]">借方科目</th><th className="px-6 py-4 text-[11px] font-black text-slate-600 uppercase border-b border-slate-200 bg-blue-50/50 text-right w-[120px]">借方金额</th><th className="px-6 py-4 text-[11px] font-black text-slate-600 uppercase border-b border-slate-200 bg-amber-50/50 w-[200px]">贷方科目</th><th className="px-6 py-4 text-[11px] font-black text-slate-600 uppercase border-b border-slate-200 bg-amber-50/50 text-right w-[120px]">贷方金额</th><th className="px-6 py-4 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 text-center w-[120px]">操作</th></tr></thead><tbody className="divide-y divide-slate-50">{transactions.filter(t => (currentRegionAccounts.includes(t.accountId) || t.regionId === selectedRegion) && t.status === 'completed' && matchesSearch(t)).sort((a,b) => (a.id.startsWith('je-')?a.id.split('-').slice(0,3).join('-'):a.id).localeCompare(b.id.startsWith('je-')?b.id.split('-').slice(0,3).join('-'):b.id)).flatMap((tx, index, arr) => { const isSpecial = tx.id.startsWith('je-') || tx.id.startsWith('split-'); const isJP = selectedRegion === 'jp'; const absAmount = Math.abs(tx.amount); let tax = 0; let base = absAmount; const cat = tx.taxCategory || '対象外'; if (isJP && !isSpecial) { if (cat.includes('10%')) { base = absAmount / 1.1; tax = absAmount - base; } else if (cat.includes('8%')) { base = absAmount / 1.08; tax = absAmount - base; } } const bankName = regions.flatMap(r => r.accounts).find(a => a.id === tx.accountId)?.name || 'Bank'; const coaName = node4Options.find((n:any) => n.id === tx.node4Id)?.name.split(' > ').pop() || 'Unassigned'; const isGroupLine = index > 0 && isSpecial && (tx.id.split('-').slice(0,3).join('-') === arr[index-1].id.split('-').slice(0,3).join('-')); if (isSpecial) { let debAcc = '', creAcc = '', debAmt = '', creAmt = ''; if (tx.amount > 0) { debAcc = (regions.flatMap(r => r.accounts).find(a => a.id === tx.accountId)?.name || coaName); debAmt = absAmount.toLocaleString(); } else { creAcc = (regions.flatMap(r => r.accounts).find(a => a.id === tx.accountId)?.name || coaName); creAmt = absAmount.toLocaleString(); } return [(<tr key={tx.id} className="hover:bg-slate-50 transition-colors"><td className="px-6 py-4 text-xs font-bold text-slate-400">{!isGroupLine && (tx.id.startsWith('je-')?tx.id.split('-')[1]:'SPLIT')}</td><td className="px-6 py-4 text-sm font-bold text-slate-500">{!isGroupLine && tx.date}</td><td className={`px-6 py-4 text-sm font-medium truncate max-w-[200px] ${!tx.id.startsWith('je-') ? 'text-blue-600 cursor-pointer hover:underline' : 'text-slate-700'}`} onClick={(e) => { if (!tx.id.startsWith('je-')) { e.stopPropagation(); setTxSubTab('completed'); const targetId = tx.id.startsWith('split-') ? tx.id.split('-').slice(0,3).join('-') : tx.id; setExpandedTxId(targetId); } }}>{!isGroupLine && tx.description}</td><td className="px-6 py-4 text-sm font-black text-slate-800 bg-blue-50/30 border-l border-blue-100">{debAcc}</td><td className="px-6 py-4 text-sm font-mono font-black text-slate-900 text-right bg-blue-50/30 border-r border-blue-100">{debAmt}</td><td className="px-6 py-4 text-sm font-black text-slate-800 bg-amber-50/30 border-l border-amber-100">{creAcc}</td><td className="px-6 py-4 text-sm font-mono font-black text-slate-900 text-right bg-amber-50/30 border-r border-amber-100">{creAmt}</td><td className="px-6 py-4 text-center border-l border-slate-100">{!isGroupLine && tx.id.startsWith('je-') && (<div className="flex justify-center gap-1"><button onClick={(e) => { e.stopPropagation(); handleEditJE(tx.id.split('-')[1]); }} className="p-3 text-blue-500 hover:bg-blue-50 rounded-lg cursor-pointer"><Pencil className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); handleDeleteJE(tx.id.split('-')[1]); }} className="p-3 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"><Trash2 className="w-4 h-4" /></button></div>)}</td></tr>)]; } if (isJP && tax > 0) { return [<tr key={`${tx.id}-base`} className="hover:bg-slate-50 transition-colors"><td className="px-6 py-4 text-xs font-bold text-slate-400">{tx.id.split('-').pop()}</td><td className="px-6 py-4 text-sm font-bold text-slate-500">{tx.date}</td><td className="px-6 py-4 text-sm font-medium truncate max-w-[200px] text-blue-600 cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); setTxSubTab('completed'); setExpandedTxId(tx.id); }}>{tx.description}</td><td className="px-6 py-4 text-sm font-black text-slate-800 bg-blue-50/30 border-l border-blue-100">{tx.amount > 0 ? bankName : coaName}</td><td className="px-6 py-4 text-sm font-mono font-black text-slate-900 text-right bg-blue-50/30 border-r border-blue-100">{tx.amount > 0 ? absAmount.toLocaleString() : base.toLocaleString(undefined, {maximumFractionDigits:0})}</td><td className="px-6 py-4 text-sm font-black text-slate-800 bg-amber-50/30 border-l border-amber-100">{tx.amount > 0 ? coaName : bankName}</td><td className="px-6 py-4 text-sm font-mono font-black text-slate-900 text-right bg-amber-50/30 border-r border-amber-100">{tx.amount > 0 ? base.toLocaleString(undefined, {maximumFractionDigits:0}) : absAmount.toLocaleString()}</td><td className="px-6 py-4 border-l border-slate-100"></td></tr>, <tr key={`${tx.id}-tax`} className="hover:bg-slate-50 transition-colors border-t border-dashed border-slate-100"><td className="px-6 py-2 text-xs font-bold text-slate-400 opacity-0">#</td><td className="px-6 py-2 text-sm font-bold text-slate-500 opacity-0">{tx.date}</td><td className="px-6 py-2 text-sm font-medium text-slate-400 italic">└─ {cat}</td><td className="px-6 py-2 text-sm font-black text-slate-600 bg-blue-50/30 border-l border-blue-100 opacity-0">{tx.amount > 0 ? '' : cat}</td><td className="px-6 py-2 text-sm font-mono font-black text-blue-600 text-right bg-blue-50/30 border-r border-blue-100">{tx.amount > 0 ? '' : tax.toLocaleString(undefined, {maximumFractionDigits:0})}</td><td className="px-6 py-2 text-sm font-black text-slate-600 bg-amber-50/30 border-l border-amber-100">{tx.amount > 0 ? cat : ''}</td><td className="px-6 py-2 text-sm font-mono font-black text-amber-600 text-right bg-blue-50/30 border-r border-amber-100">{tx.amount > 0 ? tax.toLocaleString(undefined, {maximumFractionDigits:0}) : ''}</td><td className="px-6 py-4 border-l border-slate-100"></td></tr>]; } return [(<tr key={tx.id} className="hover:bg-slate-50 transition-colors"><td className="px-6 py-4 text-xs font-bold text-slate-400">{tx.id.split('-').pop()}</td><td className="px-6 py-4 text-sm font-bold text-slate-500">{tx.date}</td><td className="px-6 py-4 text-sm font-medium truncate max-w-[200px] text-blue-600 cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); setTxSubTab('completed'); setExpandedTxId(tx.id); }}>{tx.description}</td><td className="px-6 py-4 text-sm font-black text-slate-800 bg-blue-50/30 border-l border-blue-100">{tx.amount > 0 ? bankName : coaName}</td><td className="px-6 py-4 text-sm font-mono font-black text-slate-900 text-right bg-blue-50/30 border-r border-blue-100">{absAmount.toLocaleString()}</td><td className="px-6 py-4 text-sm font-black text-slate-800 bg-amber-50/30 border-l border-amber-100">{tx.amount > 0 ? coaName : bankName}</td><td className="px-6 py-4 text-sm font-mono font-black text-slate-900 text-right bg-amber-50/30 border-r border-amber-100">{absAmount.toLocaleString()}</td><td className="px-6 py-4 border-l border-slate-100"></td></tr>)]; })}</tbody></table></div>
               ) : (
-                <div className="border border-slate-200 rounded-3xl bg-white overflow-visible"><table className="w-full text-left border-separate border-spacing-0"><thead className="bg-slate-50 sticky top-0 z-20"><tr><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.date}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.description}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.accountName}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.amount}</th>{selectedRegion === 'jp' && <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">适格・税区分</th>}<th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 w-[280px]">{t.coaMapping}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.remark}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 text-left">{t.actions}</th></tr></thead><tbody className="divide-y divide-slate-50">{(() => { if (txSubTab === 'completed') { const grouped: any = {}; const normals: any[] = []; filteredTransactions.forEach(tx => { if (tx.id.startsWith('je-') || tx.id.startsWith('split-')) { const bid = tx.id.split('-').slice(0,3).join('-'); if (!grouped[bid]) grouped[bid] = []; grouped[bid].push(tx); } else normals.push(tx); }); return [...normals, ...Object.values(grouped).map((g: any) => ({ ...g[0], id: g[0].id.split('-').slice(0,3).join('-'), accountId: 'multiple', amount: g.reduce((s: any, t: any) => s + t.amount, 0), isGroup: true, childCount: g.length }))].sort((a,b) => b.date.localeCompare(a.date)).map(tx => renderTransactionRow(tx)); } return filteredTransactions.map(tx => renderTransactionRow(tx)); })()}</tbody></table>{filteredTransactions.length === 0 && <div className="py-24 text-center font-black italic text-slate-300">暂无交易记录</div>}</div>
+                <div className="border border-slate-200 rounded-3xl bg-white overflow-visible"><table className="w-full text-left border-separate border-spacing-0"><thead className="bg-slate-50 sticky top-0 z-20"><tr><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">Company</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.date}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.description}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.accountName}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.amount}</th>{selectedRegion === 'jp' && <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">适格・税区分</th>}<th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 w-[280px]">{t.coaMapping}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200">{t.remark}</th><th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase border-b border-slate-200 text-left">{t.actions}</th></tr></thead><tbody className="divide-y divide-slate-50">{(() => { if (txSubTab === 'completed') { const grouped: any = {}; const normals: any[] = []; filteredTransactions.forEach(tx => { if (tx.id.startsWith('je-') || tx.id.startsWith('split-')) { const bid = tx.id.split('-').slice(0,3).join('-'); if (!grouped[bid]) grouped[bid] = []; grouped[bid].push(tx); } else normals.push(tx); }); return [...normals, ...Object.values(grouped).map((g: any) => ({ ...g[0], id: g[0].id.split('-').slice(0,3).join('-'), accountId: 'multiple', amount: g.reduce((s: any, t: any) => s + t.amount, 0), isGroup: true, childCount: g.length }))].sort((a,b) => b.date.localeCompare(a.date)).map(tx => renderTransactionRow(tx)); } return filteredTransactions.map(tx => renderTransactionRow(tx)); })()}</tbody></table>{filteredTransactions.length === 0 && <div className="py-24 text-center font-black italic text-slate-300">暂无交易记录</div>}</div>
               )}
             </div>
           </div>
-        ) : (
+        )}
+
+        {activeTab === 'coa' && (
           <div className="h-full overflow-y-auto p-10 animate-in fade-in duration-500 relative z-10">
             <div className="max-w-5xl mx-auto">
               <h3 className="text-3xl font-black text-slate-900 mb-10">{t.treeTitle}</h3>
@@ -606,6 +670,48 @@ export default function BankMappingSystem() {
             </div>
           </div>
         )}
+        
+        {activeTab === 'bank-details' && (
+          <div className="h-full overflow-y-auto p-10 animate-in fade-in duration-500 relative z-10">
+            <div className="max-w-7xl mx-auto">
+              <h3 className="text-3xl font-black text-slate-900 mb-10">{t.bankDetails}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {regions.flatMap(r => r.accounts.map(a => ({ ...a, regionName: r.name }))).map(acc => (
+                  <div key={acc.id} className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col gap-4 hover:border-blue-300 transition-all group cursor-pointer relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                      <Wallet className="w-24 h-24 text-blue-600" />
+                    </div>
+                    <div className="flex justify-between items-start relative z-10">
+                      <div>
+                        <div className="text-xs font-black text-slate-400 mb-1 uppercase tracking-wider">{acc.regionName}</div>
+                        <h4 className="text-lg font-black text-slate-900 line-clamp-2">{acc.name}</h4>
+                      </div>
+                      <span className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-black text-slate-600">{acc.currency}</span>
+                    </div>
+                    <div className="space-y-2 relative z-10">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400 font-bold">Type</span>
+                        <span className="text-slate-700 font-bold">{acc.type || 'Checking'}</span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400 font-bold">Number</span>
+                        <span className="text-slate-700 font-bold font-mono">{acc.cardNumber || '**** 0000'}</span>
+                      </div>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-slate-400 font-bold">Entity</span>
+                        <span className="text-slate-700 font-bold">{acc.legalEntity || '-'}</span>
+                      </div>
+                    </div>
+                    <div className="mt-auto pt-4 border-t border-slate-100 flex justify-between items-center relative z-10">
+                      <span className="text-xs font-black text-blue-600 group-hover:underline">View Transactions</span>
+                      <ArrowUpRight className="w-4 h-4 text-blue-600" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </main>
 
       <AccountDrawer isOpen={isAccountDrawerOpen} onClose={() => setIsAccountDrawerOpen(false)} accounts={regions.find(r => r.id === selectedRegion)?.accounts || []} onAdd={handleAddAccount} />
@@ -613,13 +719,415 @@ export default function BankMappingSystem() {
       <RuleDrawer isOpen={isRuleModalOpen} onClose={() => setIsRuleModalOpen(false)} rules={rules} setRules={setRules} regions={regions} node4Options={node4Options} t={t} selectedRuleRegion={selectedRuleRegion} setSelectedRuleRegion={setSelectedRuleRegion} isRuleEditorOpen={isRuleEditorOpen} setIsRuleEditorOpen={setIsRuleEditorOpen} editingRule={editingRule} setEditingRule={setEditingRule} handleSaveRule={() => { const nr = { ...editingRule as Rule, id: editingRule.id || `rule-${Date.now()}` }; setRules(p => editingRule.id ? p.map(r => r.id === nr.id ? nr : r) : [...p, nr]); setIsRuleEditorOpen(false); }} />
       <ManualEntryDrawer isOpen={isManualEntryOpen} onClose={() => {setIsManualEntryOpen(false); setJeNo(''); setManualJELines([]);}} jeNo={jeNo} setJeNo={setJeNo} jeDate={jeDate} setJeDate={setJeDate} jeRows={manualJELines} setJeRows={setManualJELines} regions={regions} node4Options={node4Options} setTransactions={setTransactions} t={t} selectedRegion={selectedRegion} />
       <SplitDrawer isOpen={isSplitDrawerOpen} onClose={() => setIsSplitDrawerOpen(false)} tx={splittingTx} rows={splitRows} setRows={setSplitRows} node4Options={node4Options} onSave={() => { if (!splittingTx) return; const total = splitRows.reduce((s, r) => s + (parseFloat(r.amount) || 0), 0); if (Math.abs(total - Math.abs(splittingTx.amount)) > 0.01) return alert('金额未配平'); const jeId = `split-${splittingTx.id}-${Date.now()}`; const bankAmt = splittingTx.amount > 0 ? -splittingTx.amount : Math.abs(splittingTx.amount); const bankTx: Transaction = { ...splittingTx, id: `${jeId}-bank`, status: 'completed', amount: bankAmt, regionId: selectedRegion }; const coaTxs: Transaction[] = splitRows.map((r, i) => ({ id: `${jeId}-coa-${i}`, date: splittingTx.date, description: r.remark || splittingTx.description, amount: splittingTx.amount > 0 ? parseFloat(r.amount) : -parseFloat(r.amount), currency: splittingTx.currency, accountId: r.node4Id, node4Id: r.node4Id, status: 'completed', remark: r.remark, regionId: selectedRegion })); setTransactions(prev => [...prev.filter(t => t.id !== splittingTx.id), bankTx, ...coaTxs]); setIsSplitDrawerOpen(false); }} t={t} />
+      {isReconcileModalOpen && <ReconcileModal isOpen={isReconcileModalOpen} onClose={() => setIsReconcileModalOpen(false)} parentTx={reconcilingTx} transactions={transactions} regions={regions} onConfirm={(selectedSubTxIds: string[]) => {
+        // --- 确认关联后的逻辑 ---
+        // 这里的逻辑是：用户在弹窗中选择了若干子账交易后点击确认
+        // 我们需要同时更新“总账交易”和“子账交易”的状态
+
+        if (!reconcilingTx) return;
+
+        setTransactions(prev => {
+          return prev.map(t => {
+            // 1. 找到当前的总账交易，将其状态改为 completed (已完成)，并记录关联的子账ID
+            if (t.id === reconcilingTx.id) {
+              return { 
+                ...t, 
+                status: 'completed', 
+                relatedTxIds: selectedSubTxIds // 记录关联的子账ID，方便后续查看
+              };
+            }
+            // 2. 找到所有被选中的子账交易，将其状态也改为 completed，并记录关联的总账ID
+            if (selectedSubTxIds.includes(t.id)) {
+              return { 
+                ...t, 
+                status: 'completed', 
+                relatedTxIds: [reconcilingTx.id] // 记录关联的总账ID
+              };
+            }
+            // 其他交易保持不变
+            return t;
+          });
+        });
+
+        alert(`关联成功！已关联 ${selectedSubTxIds.length} 笔子账交易`);
+        setIsReconcileModalOpen(false);
+      }} />}
     </div>
   );
 }
 
+// ReconcileModal: 关联子账弹窗
+// isOpen: 是否打开
+// parentTx: 当前操作的总账交易
+// transactions: 所有的交易数据
+// onConfirm: 点击“确认关联”时的回调函数
+// 
+// 功能说明：
+// 1. 如果 parentTx 是待处理状态（status === 'pending'），则用于关联子账
+// 2. 如果 parentTx 是已完成状态（status === 'completed'），则用于查看已关联的子账详情
+function ReconcileModal({ isOpen, onClose, parentTx, transactions, regions, onConfirm }: any) {
+  // 注意：所有 Hook 必须在条件返回之前调用
+  const subAccountId = parentTx ? `${parentTx.accountId}-sub` : '';
+
+  // 子账目1：accountId + '-sub' 的待处理交易（只读时展示已关联的）
+  const subTransactions1 = useMemo(() => {
+    if (!parentTx) return [];
+    if (parentTx.status === 'completed') {
+      if (parentTx.relatedTxIds && parentTx.relatedTxIds.length > 0) {
+        return transactions.filter((t: Transaction) => parentTx.relatedTxIds?.includes(t.id));
+      }
+      return [];
+    }
+    return transactions.filter((t: Transaction) => t.accountId === `${parentTx.accountId}-sub` && t.status === 'pending');
+  }, [transactions, subAccountId, parentTx]);
+
+  // 子账目2：accountId + '-sub2' 的待处理交易（只读时不展示）
+  const subTransactions2 = useMemo(() => {
+    if (!parentTx || parentTx.status === 'completed') return [];
+    return transactions.filter((t: Transaction) => t.accountId === `${parentTx.accountId}-sub2` && t.status === 'pending');
+  }, [transactions, parentTx]);
+
+  // 子账目3：accountId + '-sub3' 的全部交易（包含已被其他总账关联的 completed 状态）
+  // 不管什么状态都展示，以便区分"未关联"和"已被其他总账关联"两种样式
+  const subTransactions3 = useMemo(() => {
+    if (!parentTx || parentTx.status === 'completed') return [];
+    return transactions.filter((t: Transaction) => t.accountId === `${parentTx.accountId}-sub3`);
+  }, [transactions, parentTx]);
+
+  // 合并所有子账，用于金额计算
+  const subTransactions = useMemo(() => [...subTransactions1, ...subTransactions2, ...subTransactions3], [subTransactions1, subTransactions2, subTransactions3]);
+
+  // 选择状态改为"整组选择"：null / 'group1' / 'group2' / 'group3'
+  const [selectedGroup, setSelectedGroup] = useState<'group1' | 'group2' | 'group3' | null>(null);
+
+  // 每个组的折叠状态，默认展开
+  const [collapsed1, setCollapsed1] = useState(false);
+  const [collapsed2, setCollapsed2] = useState(false);
+  const [collapsed3, setCollapsed3] = useState(false);
+
+  // 只读模式时，根据已关联ID判断选中的是哪一组
+  useEffect(() => {
+    if (parentTx?.status === 'completed' && parentTx.relatedTxIds?.length) {
+      const g1Ids = subTransactions1.map((t: Transaction) => t.id);
+      const hasGroup1 = parentTx.relatedTxIds.some((id: string) => g1Ids.includes(id));
+      setSelectedGroup(hasGroup1 ? 'group1' : 'group2');
+    } else {
+      setSelectedGroup(null);
+    }
+  }, [parentTx]);
+
+  // 当前选中的所有ID（取整组）
+  const selectedIds = useMemo(() => {
+    if (selectedGroup === 'group1') return subTransactions1.map((t: Transaction) => t.id);
+    if (selectedGroup === 'group2') return subTransactions2.map((t: Transaction) => t.id);
+    if (selectedGroup === 'group3') return subTransactions3.map((t: Transaction) => t.id);
+    return [];
+  }, [selectedGroup, subTransactions1, subTransactions2, subTransactions3]);
+
+  // 当前选中组的总金额
+  const selectedTotal = useMemo(() => {
+    return subTransactions
+      .filter((t: Transaction) => selectedIds.includes(t.id))
+      .reduce((sum: number, t: Transaction) => sum + t.amount, 0);
+  }, [subTransactions, selectedIds]);
+
+  const isReadOnly = parentTx?.status === 'completed';
+
+  if (!isOpen || !parentTx) return null;
+
+  const remaining = parentTx.amount - selectedTotal;
+  const isBalanced = Math.abs(remaining) < 0.01;
+
+  // 整组切换：点击同一组则取消，点击另一组则切换
+  const selectGroup = (group: 'group1' | 'group2' | 'group3') => {
+    if (isReadOnly) return;
+    setSelectedGroup(prev => prev === group ? null : group);
+  };
+
+  return ReactDOM.createPortal(
+    <>
+      <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[9998]" onClick={onClose} />
+      <div className="fixed top-0 right-0 h-full w-[600px] bg-white z-[9999] flex flex-col border-l border-slate-200 shadow-2xl animate-in slide-in-from-right duration-300">
+        {/* 弹窗顶部标题栏 */}
+        <div className="p-6 border-b flex items-center justify-between bg-slate-50">
+          <div>
+            <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
+              <Link className="w-6 h-6 text-purple-600" />
+              {isReadOnly ? '已关联子账详情' : '关联子账'}
+            </h3>
+          </div>
+          <button onClick={onClose} className="p-2 cursor-pointer hover:bg-slate-200 rounded-full transition-colors">
+            <X className="w-6 h-6 text-slate-500" />
+          </button>
+        </div>
+
+        {/* 总账信息卡片：展示原始交易的日期、账户名称、描述和金额 */}
+        <div className="p-5 bg-purple-50 border-b border-purple-100">
+          <div className="text-[10px] font-black text-purple-400 uppercase tracking-wider mb-3">总账交易</div>
+          <div className="bg-white rounded-xl border border-purple-100 p-4 flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-1.5 min-w-0">
+              {/* 日期 + 账户名称标签行 */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
+                  {parentTx.date}
+                </span>
+                <span className="text-[11px] font-black text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-100 truncate max-w-[200px]">
+                  {/* 通过去掉 -sub 后缀查找银行账户名称 */}
+                  {regions?.flatMap((r: any) => r.accounts).find((a: any) => a.id === parentTx.accountId)?.name || parentTx.accountId}
+                </span>
+              </div>
+              {/* 交易描述 */}
+              <div className="text-sm font-bold text-slate-800 truncate">{parentTx.description}</div>
+            </div>
+            {/* 金额 */}
+            <div className={`text-xl font-black font-mono shrink-0 ${parentTx.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+              {parentTx.amount.toLocaleString()}
+              <span className="text-xs text-slate-400 font-bold ml-1">{parentTx.currency}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30">
+          {subTransactions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-64 text-slate-400">
+              <FileText className="w-12 h-12 mb-4 opacity-20" />
+              <p className="font-bold">未找到可关联的子账交易</p>
+              <p className="text-xs mt-2">请确保已上传对应子账数据</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+
+
+              {/* ── 子账目1 整组卡片 ── */}
+              {subTransactions1.length > 0 && (() => {
+                const isG1 = selectedGroup === 'group1';
+                const g1Total = subTransactions1.reduce((s: number, t: Transaction) => s + t.amount, 0);
+                return (
+                  <div
+                    className={`rounded-2xl border-2 overflow-hidden transition-all ${isG1 ? 'border-purple-500 shadow-md shadow-purple-100' : 'border-slate-200'}`}
+                  >
+                    {/* 组标题行：点击主区域选中整组，点击折叠按钮折叠/展开 */}
+                    <div className={`flex items-center justify-between px-4 py-3 ${isG1 ? 'bg-purple-600' : 'bg-slate-50'} ${!collapsed1 ? 'border-b' : ''} ${isG1 ? 'border-purple-500' : 'border-slate-100'}`}>
+                      {/* 左侧：单选圆圈 + 名称，点击选中整组 */}
+                      <div
+                        onClick={() => selectGroup('group1')}
+                        className={`flex items-center gap-2 flex-1 min-w-0 ${isReadOnly ? '' : 'cursor-pointer'}`}
+                      >
+                        {!isReadOnly && (
+                          isG1
+                            ? <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                            : <Circle className="w-4 h-4 text-slate-300 shrink-0" />
+                        )}
+                        <span className={`text-xs font-black ${isG1 ? 'text-white' : 'text-slate-600'}`}>
+                          可关联子账目1（{subTransactions1.length}条）
+                        </span>
+                      </div>
+                      {/* 右侧：折叠/展开按钮，独立点击区域 */}
+                      <button
+                        onClick={e => { e.stopPropagation(); setCollapsed1(v => !v); }}
+                        className={`shrink-0 p-1 rounded-lg transition-colors cursor-pointer ${isG1 ? 'hover:bg-purple-500 text-white' : 'hover:bg-slate-200 text-slate-400'}`}
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${collapsed1 ? '-rotate-90' : ''}`} />
+                      </button>
+                    </div>
+                    {/* 组内账目列表：折叠时隐藏 */}
+                    <div className={`divide-y ${isG1 ? 'divide-purple-100 bg-purple-50/40' : 'divide-slate-100 bg-white'} ${collapsed1 ? 'hidden' : ''}`}>
+                      {subTransactions1.map((tx: Transaction) => {
+                        const baseId = tx.accountId.replace(/-sub2?$/, '');
+                        const accName = regions?.flatMap((r: any) => r.accounts).find((a: any) => a.id === baseId)?.name || tx.accountId;
+                        return (
+                          <div key={tx.id} className="px-4 py-3 flex items-center gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{tx.date}</span>
+                                <span className="text-[10px] font-black text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-100 truncate max-w-[150px]">{accName}</span>
+                              </div>
+                              <div className="text-sm font-bold text-slate-700 truncate">{tx.description}</div>
+                              <div className="text-xs text-slate-400 mt-0.5 truncate">{tx.remark || tx.description}</div>
+                            </div>
+                            <div className={`text-sm font-black font-mono shrink-0 ${tx.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                              {tx.amount.toLocaleString()}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* ── 子账目2 整组卡片（非只读模式） ── */}
+              {!isReadOnly && subTransactions2.length > 0 && (() => {
+                const isG2 = selectedGroup === 'group2';
+                const g2Total = subTransactions2.reduce((s: number, t: Transaction) => s + t.amount, 0);
+                return (
+                  <div
+                    className={`rounded-2xl border-2 overflow-hidden transition-all ${isG2 ? 'border-purple-500 shadow-md shadow-purple-100' : 'border-slate-200'}`}
+                  >
+                    {/* 组标题行 */}
+                    <div className={`flex items-center justify-between px-4 py-3 ${isG2 ? 'bg-purple-600' : 'bg-slate-50'} ${!collapsed2 ? 'border-b' : ''} ${isG2 ? 'border-purple-500' : 'border-slate-100'}`}>
+                      {/* 左侧：单选圆圈 + 名称，点击选中整组 */}
+                      <div
+                        onClick={() => selectGroup('group2')}
+                        className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer"
+                      >
+                        {isG2
+                          ? <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                          : <Circle className="w-4 h-4 text-slate-300 shrink-0" />
+                        }
+                        <span className={`text-xs font-black ${isG2 ? 'text-white' : 'text-slate-600'}`}>
+                          可关联子账目2（{subTransactions2.length}条）
+                        </span>
+                      </div>
+                      {/* 右侧：折叠/展开按钮 */}
+                      <button
+                        onClick={e => { e.stopPropagation(); setCollapsed2(v => !v); }}
+                        className={`shrink-0 p-1 rounded-lg transition-colors cursor-pointer ${isG2 ? 'hover:bg-purple-500 text-white' : 'hover:bg-slate-200 text-slate-400'}`}
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${collapsed2 ? '-rotate-90' : ''}`} />
+                      </button>
+                    </div>
+                    {/* 组内账目列表：折叠时隐藏 */}
+                    <div className={`divide-y ${isG2 ? 'divide-purple-100 bg-purple-50/40' : 'divide-slate-100 bg-white'} ${collapsed2 ? 'hidden' : ''}`}>
+                      {subTransactions2.map((tx: Transaction) => {
+                        const baseId = tx.accountId.replace(/-sub2?$/, '');
+                        const accName = regions?.flatMap((r: any) => r.accounts).find((a: any) => a.id === baseId)?.name || tx.accountId;
+                        return (
+                          <div key={tx.id} className="px-4 py-3 flex items-center gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{tx.date}</span>
+                                <span className="text-[10px] font-black text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-100 truncate max-w-[150px]">{accName}</span>
+                              </div>
+                              <div className="text-sm font-bold text-slate-700 truncate">{tx.description}</div>
+                              <div className="text-xs text-slate-400 mt-0.5 truncate">{tx.remark || tx.description}</div>
+                            </div>
+                            <div className={`text-sm font-black font-mono shrink-0 ${tx.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                              {tx.amount.toLocaleString()}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* ── 子账目3 整组卡片（整组已被其他总账关联） ── */}
+              {!isReadOnly && subTransactions3.length > 0 && (() => {
+                const isG3 = selectedGroup === 'group3';
+                const g3Total = subTransactions3.reduce((s: number, t: Transaction) => s + t.amount, 0);
+                // 整组所有条目都已被其他总账关联
+                const isGroupLinkedToOther = subTransactions3.every(
+                  (t: Transaction) => t.status === 'completed' && t.relatedTxIds && t.relatedTxIds.length > 0
+                );
+                return (
+                  <div
+                    className={`rounded-2xl border-2 overflow-hidden transition-all ${
+                      isG3
+                        ? 'border-purple-500 shadow-md shadow-purple-100'
+                        : isGroupLinkedToOther
+                          ? 'border-amber-300'   // 整组已被关联：琥珀色边框
+                          : 'border-slate-200'
+                    }`}
+                  >
+                    {/* 组标题行 */}
+                    <div className={`flex items-center justify-between px-4 py-3 ${!collapsed3 ? 'border-b' : ''} ${
+                      isG3
+                        ? 'bg-purple-600 border-purple-500'
+                        : isGroupLinkedToOther
+                          ? 'bg-amber-50 border-amber-200'  // 整组已被关联：琥珀色标题背景
+                          : 'bg-slate-50 border-slate-100'
+                    }`}>
+                      <div
+                        onClick={() => selectGroup('group3')}
+                        className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer"
+                      >
+                        {/* 单选圆圈 */}
+                        {isG3
+                          ? <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                          : <Circle className={`w-4 h-4 shrink-0 ${isGroupLinkedToOther ? 'text-amber-300' : 'text-slate-300'}`} />
+                        }
+                        <span className={`text-xs font-black ${isG3 ? 'text-white' : isGroupLinkedToOther ? 'text-amber-700' : 'text-slate-600'}`}>
+                          可关联子账目3（{subTransactions3.length}条）
+                        </span>
+                        {/* 整组已被关联标签 */}
+                        {!isG3 && isGroupLinkedToOther && (
+                          <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-200 text-amber-700 border border-amber-300 shrink-0">
+                            已被其他总账关联
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        onClick={e => { e.stopPropagation(); setCollapsed3(v => !v); }}
+                        className={`shrink-0 p-1 rounded-lg transition-colors cursor-pointer ${
+                          isG3 ? 'hover:bg-purple-500 text-white'
+                          : isGroupLinkedToOther ? 'hover:bg-amber-100 text-amber-400'
+                          : 'hover:bg-slate-200 text-slate-400'
+                        }`}
+                      >
+                        <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${collapsed3 ? '-rotate-90' : ''}`} />
+                      </button>
+                    </div>
+                    {/* 组内账目列表：折叠时隐藏，条目样式统一（无个别标签） */}
+                    <div className={`divide-y ${isG3 ? 'divide-purple-100 bg-purple-50/40' : isGroupLinkedToOther ? 'divide-amber-100 bg-amber-50/30' : 'divide-slate-100 bg-white'} ${collapsed3 ? 'hidden' : ''}`}>
+                      {subTransactions3.map((tx: Transaction) => {
+                        const baseId = tx.accountId.replace(/-sub3$/, '');
+                        const accName = regions?.flatMap((r: any) => r.accounts).find((a: any) => a.id === baseId)?.name || tx.accountId;
+                        return (
+                          <div key={tx.id} className="px-4 py-3 flex items-center gap-3">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">{tx.date}</span>
+                                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border truncate max-w-[150px] ${isG3 ? 'text-purple-600 bg-purple-50 border-purple-100' : isGroupLinkedToOther ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-purple-600 bg-purple-50 border-purple-100'}`}>
+                                  {accName}
+                                </span>
+                              </div>
+                              <div className="text-sm font-bold text-slate-700 truncate">{tx.description}</div>
+                              <div className="text-xs text-slate-400 mt-0.5 truncate">{tx.remark || tx.description}</div>
+                            </div>
+                            <div className={`text-sm font-black font-mono shrink-0 ${tx.amount < 0 ? 'text-rose-500' : 'text-emerald-500'}`}>
+                              {tx.amount.toLocaleString()}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+            </div>
+          )}
+        </div>
+
+        <div className="p-6 border-t bg-white shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)]">
+          <div className="flex gap-3">
+            <button onClick={onClose} className="flex-1 py-3.5 bg-white text-slate-600 rounded-xl font-black border-2 border-slate-100 hover:bg-slate-50 transition-all">
+              {isReadOnly ? '关闭' : '取消'}
+            </button>
+            {!isReadOnly && (
+              <button 
+                onClick={() => onConfirm(selectedIds)} 
+                disabled={selectedIds.length === 0}
+                className={`flex-[2] py-3.5 text-white rounded-xl font-black transition-all shadow-lg ${selectedIds.length === 0 ? 'bg-slate-300 cursor-not-allowed shadow-none' : 'bg-purple-600 hover:bg-purple-700 shadow-purple-200 active:scale-95'}`}
+              >
+                确认关联 ({selectedIds.length})
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </>,
+    document.body
+  );
+}
+
 function AccountDrawer({ isOpen, onClose, accounts, onAdd }: any) {
-  if (!isOpen) return null;
   const [newAccount, setNewAccount] = useState<Partial<Account>>({ currency: 'JPY' });
+  
+  if (!isOpen) return null;
+  
   const handleSave = () => {
     if (!newAccount.name) return alert('请输入账户名称');
     onAdd({ ...newAccount, id: `acc-${Date.now()}` });
@@ -653,9 +1161,41 @@ function AccountDrawer({ isOpen, onClose, accounts, onAdd }: any) {
 }
 
 function UploadModal({ isOpen, onClose, accounts, onConfirm }: any) {
+  // 使用 useMemo 缓存处理后的选项列表，避免重复计算
+  const displayOptions = useMemo(() => {
+    const general: any[] = [];
+    const sub: any[] = [];
+    
+    // 遍历传入的账户列表，根据规则生成总账和子账选项
+    accounts.forEach((acc: any) => {
+      // 特殊规则：三井住友CreditCard 不需要区分，直接放入子账列表
+      if (acc.name === '三井住友CreditCard') {
+        sub.push({ ...acc, displayName: acc.name, id: acc.id });
+      } else {
+        // 其他账户拆分为“总账”和“子账”两个选项
+        // 生成“总账”选项，添加后缀和唯一ID
+        general.push({ ...acc, displayName: `${acc.name} - 总账`, id: `${acc.id}-general` });
+        // 生成“子账”选项，添加后缀和唯一ID
+        sub.push({ ...acc, displayName: `${acc.name} - 子账`, id: `${acc.id}-sub` });
+      }
+    });
+    
+    // 合并列表：先显示所有总账选项，再显示所有子账选项（包含CreditCard）
+    return [...general, ...sub];
+  }, [accounts]);
+
+  const [selectedAccId, setSelectedAccId] = useState('');
+
+  // 当弹窗打开或选项列表变化时，自动选中第一个选项
+  useEffect(() => {
+    if (isOpen && displayOptions.length > 0) {
+      setSelectedAccId(displayOptions[0].id);
+    }
+  }, [isOpen, displayOptions]);
+
   if (!isOpen) return null;
-  const [selectedAccId, setSelectedAccId] = useState(accounts[0]?.id || '');
-  return ReactDOM.createPortal(<><div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[9998]" onClick={onClose} /><div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] bg-white rounded-3xl p-8 z-[9999] shadow-2xl border border-slate-200"><h3 className="text-xl font-black text-slate-900 mb-6">选择上传账户</h3><div className="space-y-3 max-h-[300px] overflow-y-auto mb-6">{accounts.map((acc: any) => <button key={acc.id} onClick={() => setSelectedAccId(acc.id)} className={`w-full p-4 rounded-xl border-2 text-left transition-all flex justify-between items-center ${selectedAccId === acc.id ? 'border-blue-600 bg-blue-50' : 'border-slate-100 bg-white hover:border-slate-200'}`}><span className="font-bold text-slate-700">{acc.name}</span>{selectedAccId === acc.id && <Check className="w-4 h-4 text-blue-600" />}</button>)}</div><div className="flex gap-3"><button onClick={onClose} className="flex-1 py-3 bg-slate-100 rounded-xl font-black text-slate-600 hover:bg-slate-200">取消</button><button onClick={onConfirm} className="flex-1 py-3 bg-slate-900 text-white rounded-xl font-black hover:bg-slate-800">确定</button></div></div></>, document.body);
+
+  return ReactDOM.createPortal(<><div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[9998]" onClick={onClose} /><div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] bg-white rounded-3xl p-8 z-[9999] shadow-2xl border border-slate-200"><h3 className="text-xl font-black text-slate-900 mb-6">选择上传账户</h3><div className="space-y-3 max-h-[300px] overflow-y-auto mb-6">{displayOptions.map((acc: any) => <button key={acc.id} onClick={() => setSelectedAccId(acc.id)} className={`w-full p-4 rounded-xl border-2 text-left transition-all flex justify-between items-center ${selectedAccId === acc.id ? 'border-blue-600 bg-blue-50' : 'border-slate-100 bg-white hover:border-slate-200'}`}><span className="font-bold text-slate-700">{acc.displayName}</span>{selectedAccId === acc.id && <Check className="w-4 h-4 text-blue-600" />}</button>)}</div><div className="flex gap-3"><button onClick={onClose} className="flex-1 py-3 bg-slate-100 rounded-xl font-black text-slate-600 hover:bg-slate-200">取消</button><button onClick={onConfirm} className="flex-1 py-3 bg-slate-900 text-white rounded-xl font-black hover:bg-slate-800">确定</button></div></div></>, document.body);
 }
 
 function RuleDrawer({ isOpen, onClose, rules, setRules, regions, node4Options, t, selectedRuleRegion, setSelectedRuleRegion, isRuleEditorOpen, setIsRuleEditorOpen, editingRule, setEditingRule, handleSaveRule }: any) { 
